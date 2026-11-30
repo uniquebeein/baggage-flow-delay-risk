@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: setup data transform test
+.PHONY: setup data transform marts test
 
 setup:            ## create virtualenv and install the project in editable mode
 	python3 -m venv .venv
@@ -13,6 +13,9 @@ data:             ## run the full simulation -> data/raw/
 
 transform:        ## stage 2: checks + cleaning + star schema -> data/processed/
 	$(PY) scripts/build_model.py --raw data/raw --out data/processed --report reports/data_quality_report.md
+
+marts:            ## stage 3: aggregated CSV tables for Tableau -> data/marts/
+	$(PY) scripts/build_marts.py --processed data/processed --out data/marts
 
 test:             ## run unit tests
 	$(PY) -m pytest -q

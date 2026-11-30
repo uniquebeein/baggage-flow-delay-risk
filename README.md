@@ -5,7 +5,7 @@ European hub airport, build an analytical data model on top of the raw operation
 analyse where and why bags get mishandled, and train a model that predicts the risk of a bag
 missing its flight.
 
-**Stack:** Python · pandas · NumPy · scikit-learn · (Power BI for the dashboard)
+**Stack:** Python · pandas · NumPy · scikit-learn · matplotlib · Tableau Public
 
 ## Roadmap
 
@@ -13,9 +13,9 @@ missing its flight.
 |------:|---------|--------|
 | 1 | Baggage flow simulation → raw operational data (flights, bags, scan events, reports) | ✅ done |
 | 2 | Data cleaning, data-quality checks, star-schema data model | ✅ done |
-| 3 | Exploratory analysis & operational KPIs | planned |
+| 3 | Exploratory analysis & operational KPIs | ✅ done |
 | 4 | Mishandled-bag risk model (scikit-learn) | planned |
-| + | Dashboard (Power BI) | planned |
+| + | Dashboard (Tableau Public) | planned |
 
 ## Stage 1 — the simulation
 
@@ -75,12 +75,39 @@ A 3-day sample is versioned in [`data/sample/`](data/sample/); the full dataset 
   [data-quality report](reports/data_quality_report.md) and the walkthrough notebook
   [02_data_quality_and_model.ipynb](notebooks/02_data_quality_and_model.ipynb).
 
+## Stage 3 — exploratory analysis & KPIs
+
+Notebook: [03_eda_kpis.ipynb](notebooks/03_eda_kpis.ipynb) · metric definitions: [`analytics.py`](src/baggage_flow/analytics.py)
+(all rates with 95 % Wilson confidence intervals).
+
+| KPI | Value |
+|---|---:|
+| Mishandled bags per 1,000 passengers (MBR) | 10.3 |
+| Mishandled rate — local / transfer bags | 0.6 % / 6.1 % |
+| On-time performance (≤ 15 min) — departures / arrivals | 77 % / 82 % |
+| Median / p90 time in the baggage system | 13 / 46 min |
+
+**Key findings**
+
+1. **71 % of mishandled bags are missed connections.** Transfer bags are 22 % of volume but fail 10× more often.
+2. **The risk is concentrated and predictable:** 7 % of transfer bags — connection < 75 min *and* inbound flight
+   > 15 min late — cause **66 %** of transfer failures. The inbound delay is known before landing.
+3. **Point of no return:** below ~25 min of actual connection a bag almost never makes it; 50 % risk at ~32 min.
+4. **Late check-in:** bags dropped < 60 min before departure are 12 % of local bags but 68 % of local failures.
+5. **Bottlenecks:** screening time triples in the busiest 15-min windows of the non-Schengen and transfer lines;
+   equipment outages and L3 security searches each raise the risk ~×2.5; December is structurally worse.
+6. **Traps avoided:** airline comparison is confounded by transfer mix; remote stands look safer overall but are
+   worse within each bag type (Simpson's paradox).
+
+![Transfer risk by connection and inbound delay](reports/figures/connection_risk_heatmap.png)
+
 ## How to run
 
 ```bash
 make setup      # virtualenv + dependencies
 make data       # full simulation -> data/raw (+ data/sample), ~10 s
 make transform  # stage 2: clean + build the star schema -> data/processed (~30 s)
+make marts      # stage 3: aggregated CSV tables for Tableau -> data/marts
 make test       # tests: simulation rules + pipeline recovers the truth
 ```
 
@@ -99,12 +126,14 @@ src/baggage_flow/
   events.py      scan events and mishandled-bag reports
   quality.py     injected data-quality issues
   simulate.py    orchestration and export
+  analytics.py   KPI definitions, confidence intervals, Tableau marts
   viz.py         shared chart style
   pipeline/      stage 2: load, rules, checks, clean, journey, model, run
 scripts/generate_data.py   CLI - simulation
 scripts/build_model.py     CLI - cleaning + data model
+scripts/build_marts.py     CLI - dashboard tables
 notebooks/                 analysis walkthroughs
-reports/                   generated data-quality report
+reports/                   generated data-quality report, key figures
 tests/                      sanity tests (process order, MCT, reproducibility, ...)
 docs/data_dictionary.md    raw layer
 docs/data_model.md         processed layer (star schema)
