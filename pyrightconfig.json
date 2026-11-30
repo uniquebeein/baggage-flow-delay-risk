@@ -1,0 +1,18 @@
+{
+  // Read by Pylance (VS Code / Cursor), pyright and basedpyright (Zed).
+  // Point the type checker at the project's virtual environment so imports resolve.
+  "venvPath": ".",
+  "venv": ".venv",
+  "include": ["src", "scripts", "tests"],
+  "extraPaths": ["src"],
+
+  // pandas / NumPy type stubs are much stricter than how these libraries really behave
+  // (e.g. np.where(mask, "x", None), df.itertuples() attributes, Series.map(Series)).
+  // Those rules produce false positives on idiomatic pandas code, so they are turned off;
+  // everything else (undefined names, unresolved imports, syntax...) is still checked.
+  "typeCheckingMode": "basic",
+  "reportArgumentType": "none",
+  "reportCallIssue": "none",
+  "reportAttributeAccessIssue": "none",
+  "reportReturnType": "none"
+}
