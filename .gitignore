@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Environments
+.venv/
+venv/
+.env
+
+# Generated data (reproducible with `make data`) - only the small sample is versioned
+data/raw/*
+data/processed/*
+data/model/*
+!data/**/.gitkeep
+
+# OS / IDE
+.DS_Store
+.idea/
+.vscode/
