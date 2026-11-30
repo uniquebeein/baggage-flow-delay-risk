@@ -57,7 +57,11 @@ Colours: single measure = blue `#2a78d6`; heatmap = sequential *Blue*; never a r
 | BAN OTP15 | – | – | Text: `OTP15 Departures` | percentage, 0 decimals |
 | MBR by week | `WEEK(Week Start)` (continuous) | `MBR per 1000 Pax` | Line | reference band 19–31 Dec labelled "Christmas peak" |
 | Root causes | `Mishandled Bags` | `Mishandled Reason` | Bar | filter out Null; quick table calc *Percent of Total*; sort descending |
-| Rate by airline | `Mishandled Rate` | `Airline Name` | Bar | Color: `Bag Type`; sort descending |
+| Rate by airline | `Mishandled Rate` | `Airline Name`, `Bag Type` | Bar | Color: `Bag Type`; bars side by side — a rate must never be stacked (two rates do not add up) |
+
+Number formats: `Bags`, `Mishandled Bags` → Number (Custom), 0 decimals, thousands separator;
+`MBR per 1000 Pax` → 1 decimal; only the rates (`Mishandled Rate`, `Transfer Mishandled Rate`,
+`OTP15 Departures`, `Recall`, `Precision`) → Percentage.
 
 Filters (apply to *All using this data source*): `Date` (range), `Airline Name`, `Bag Type`.
 
