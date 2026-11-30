@@ -12,7 +12,7 @@ missing its flight.
 | Stage | Content | Status |
 |------:|---------|--------|
 | 1 | Baggage flow simulation → raw operational data (flights, bags, scan events, reports) | ✅ done |
-| 2 | Data cleaning, data-quality checks, star-schema data model | planned |
+| 2 | Data cleaning, data-quality checks, star-schema data model | ✅ done |
 | 3 | Exploratory analysis & operational KPIs | planned |
 | 4 | Mishandled-bag risk model (scikit-learn) | planned |
 | + | Dashboard (Power BI) | planned |
@@ -55,12 +55,33 @@ inconsistent codes) are injected on purpose for stage 2.
 
 A 3-day sample is versioned in [`data/sample/`](data/sample/); the full dataset is reproducible.
 
+## Stage 2 — data quality & data model
+
+`raw CSV → load (explicit types) → 17 data-quality checks → cleaning → bag journey → star schema (Parquet)`
+
+| Issue found in raw data | Detected by | Fix |
+|---|---|---|
+| 135 flights with airline code like `"vl "` | integrity check vs master data | normalise |
+| 3.2k missing / impossible bag weights | validity check | set to null + `weight_status` flag |
+| 11k duplicate scans | same bag/event/location within 5 s | keep first |
+| tag reader `ATR_02` 1 h ahead for 3 days after DST change | scans later than the next stage → per-device hourly anomaly | offset estimated (60 min) and corrected |
+| re-filed, false and missing mishandled reports | report vs `LOADED` scan reconciliation | label built from both sources |
+
+* The scan log (2.8M rows) is turned into **one row per bag** with stage timestamps, durations,
+  flags and the outcome label — validated against simulation ground truth: **99.99 %** correct.
+* Output: star schema — `fact_bag`, `fact_flight`, `fact_scan_event`, `fact_equipment_outage`
+  + `dim_date` (with weather), `dim_airline`, `dim_airport`, `dim_aircraft`, `dim_event_type`.
+  See the [data model](docs/data_model.md), the generated
+  [data-quality report](reports/data_quality_report.md) and the walkthrough notebook
+  [02_data_quality_and_model.ipynb](notebooks/02_data_quality_and_model.ipynb).
+
 ## How to run
 
 ```bash
 make setup      # virtualenv + dependencies
 make data       # full simulation -> data/raw (+ data/sample), ~10 s
-make test       # sanity tests of the simulation
+make transform  # stage 2: clean + build the star schema -> data/processed (~30 s)
+make test       # tests: simulation rules + pipeline recovers the truth
 ```
 
 Custom run: `python scripts/generate_data.py --days 30 --seed 7 --out data/raw`
@@ -78,7 +99,13 @@ src/baggage_flow/
   events.py      scan events and mishandled-bag reports
   quality.py     injected data-quality issues
   simulate.py    orchestration and export
-scripts/generate_data.py   CLI
+  viz.py         shared chart style
+  pipeline/      stage 2: load, rules, checks, clean, journey, model, run
+scripts/generate_data.py   CLI - simulation
+scripts/build_model.py     CLI - cleaning + data model
+notebooks/                 analysis walkthroughs
+reports/                   generated data-quality report
 tests/                      sanity tests (process order, MCT, reproducibility, ...)
-docs/data_dictionary.md
+docs/data_dictionary.md    raw layer
+docs/data_model.md         processed layer (star schema)
 ```
