@@ -6,7 +6,6 @@ Outputs:
     models/risk_model.joblib             fitted gradient-boosting model
     reports/model_metrics.md             validation + test metrics, feature importance
     data/model/bag_risk_scores.parquet   risk score for every December bag
-    data/marts/mart_risk_scores.csv      the same, for the Tableau dashboard
 """
 from __future__ import annotations
 
@@ -35,8 +34,6 @@ def main() -> None:
     joblib.dump({"model": r["models"]["hgb"], "features": FEATURES}, "models/risk_model.joblib")
     Path("data/model").mkdir(parents=True, exist_ok=True)
     r["scored"].to_parquet("data/model/bag_risk_scores.parquet", index=False)
-    Path("data/marts").mkdir(parents=True, exist_ok=True)
-    r["scored"].to_csv("data/marts/mart_risk_scores.csv", index=False)
 
     best = r["economics"].loc[r["economics"]["net_saving_eur"].idxmax()]
     args.report.write_text("\n\n".join([

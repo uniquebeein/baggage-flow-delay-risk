@@ -14,13 +14,13 @@ data:             ## run the full simulation -> data/raw/
 transform:        ## stage 2: checks + cleaning + star schema -> data/processed/
 	$(PY) scripts/build_model.py --raw data/raw --out data/processed --report reports/data_quality_report.md
 
-marts:            ## stage 3: aggregated CSV tables for Tableau -> data/marts/
+marts:            ## Tableau tables (bags + flights) -> data/marts/  (run after `train`)
 	$(PY) scripts/build_marts.py --processed data/processed --out data/marts
 
 train:            ## stage 4: train + evaluate the risk model, export December scores
 	$(PY) scripts/train_model.py --processed data/processed
 
-all: data transform marts train   ## everything from scratch
+all: data transform train marts   ## everything from scratch
 
 test:             ## run unit tests
 	$(PY) -m pytest -q

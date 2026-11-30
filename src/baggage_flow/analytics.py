@@ -120,41 +120,72 @@ def add_buckets(b: pd.DataFrame) -> pd.DataFrame:
 
 
 # ------------------------------------------------------------------------------ Tableau marts
-def build_marts(m: dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
-    """Small, pre-aggregated tables for the dashboard (Tableau Public works best with
-    tidy, already-aggregated extracts)."""
-    b = add_buckets(m["fact_bag"])
-    b["outage_exposed"] = outage_exposure(b, m["fact_equipment_outage"])
-    d = m["dim_date"][["date_key", "date", "weather_condition", "weather_severity", "is_holiday_peak"]]
+def _labelled_bins(values: pd.Series, edges: list, labels: list[str]) -> tuple[pd.Series, pd.Series]:
+    """Readable bucket label + numeric sort key (Tableau sorts text alphabetically otherwise)."""
+    cat = pd.cut(values, edges, labels=labels)
+    return cat.astype(str).replace("nan", pd.NA), cat.cat.codes.replace(-1, pd.NA).add(1).astype("Int64")
 
-    trf = b[b["bag_type"] == "TRANSFER"]
-    conn = rate_table(trf, ["connection_bucket", "inbound_delay_bucket"])
-    conn["connection_bucket"] = conn["connection_bucket"].astype(str)
-    conn["inbound_delay_bucket"] = conn["inbound_delay_bucket"].astype(str)
 
-    hourly = (b.assign(entry_hour=b["ts_entry"].dt.floor("h"))
-              .groupby(["entry_hour", "bag_type"])
-              .agg(bags=("bag_tag", "size"), mishandled=("is_mishandled", "sum"),
-                   median_entry_to_screening_min=("entry_to_screening_min", "median"),
-                   median_time_in_bhs_min=("time_in_bhs_min", "median"))
-              .reset_index())
+CONNECTION_LABELS = ["< 45", "45-60", "60-75", "75-90", "90-120", "120-180", "180-300"]
+CHECKIN_LABELS = ["40-45", "45-50", "50-60", "60-75", "75-90", "90-120", "120-240"]
 
-    root = (b[b["is_mishandled"]].groupby(["date_key", "airline_code", "bag_type", "mishandled_reason"])
-            .size().rename("bags").reset_index().merge(d, on="date_key"))
 
-    flights = m["fact_flight"].merge(m["dim_airline"][["airline_code", "airline_name"]], on="airline_code")
-    flights["mishandled_rate"] = flights["bags_mishandled"] / flights["bags_total"].replace(0, np.nan)
+def build_marts(m: dict[str, pd.DataFrame], risk_scores: pd.DataFrame | None = None) -> dict[str, pd.DataFrame]:
+    """Two tidy tables for Tableau, related on `flight_id`:
 
-    slim_cols = ["bag_tag", "flight_id", "date_key", "airline_code", "destination", "bag_type",
-                 "is_priority", "is_oversize", "terminal", "haul", "bank", "dep_hour",
-                 "sched_connection_min", "inbound_delay_min", "checkin_lead_min",
-                 "screening_result", "sorter_result", "time_in_bhs_min", "outage_exposed",
-                 "is_mishandled", "mishandled_reason"]
-    return {
-        "mart_daily_kpis": daily_kpis(m),
-        "mart_connection_risk": conn,
-        "mart_hourly_flow": hourly,
-        "mart_root_cause": root,
-        "mart_flights": flights,
-        "mart_bags": b[slim_cols].merge(d, on="date_key"),
-    }
+    * tableau_bags    - one row per bag (all filters, buckets, outcome, December risk score)
+    * tableau_flights - one row per flight movement (passengers for MBR, delays for OTP)
+
+    Booleans are exported as 0/1 so that SUM() counts them and AVG() gives a rate.
+    """
+    b = m["fact_bag"]
+    d = m["dim_date"][["date_key", "date", "day_name", "weather_condition", "weather_severity", "is_holiday_peak"]]
+    airlines = m["dim_airline"][["airline_code", "airline_name", "business_model"]]
+    airports = m["dim_airport"][["iata_code", "city", "country"]]
+    exposed = outage_exposure(b, m["fact_equipment_outage"])
+
+    t = pd.DataFrame({
+        "bag_tag": b["bag_tag"], "flight_id": b["flight_id"], "date_key": b["date_key"],
+        "airline_code": b["airline_code"], "destination": b["destination"], "haul": b["haul"],
+        "bag_type": b["bag_type"],
+        "is_transfer": b["bag_type"].eq("TRANSFER").astype(int), "is_priority": b["is_priority"].astype(int),
+        "is_oversize": b["is_oversize"].astype(int), "terminal": b["terminal"],
+        "bank": b["bank"].astype("Int64").astype(str).replace("<NA>", "no bank"),
+        "dep_hour": b["dep_hour"], "scheduled_departure": b["std_ts"],
+        "sched_connection_min": b["sched_connection_min"], "inbound_delay_min": b["inbound_delay_min"],
+        "checkin_lead_min": b["checkin_lead_min"], "screening_line": b["screening_line"],
+        "screening_result": b["screening_result"], "sorter_result": b["sorter_result"],
+        "time_in_bhs_min": b["time_in_bhs_min"], "outage_exposed": exposed.astype(int).to_numpy(),
+        "mishandled": b["is_mishandled"].astype(int), "mishandled_reason": b["mishandled_reason"],
+    })
+    t["connection_bucket"], t["connection_bucket_order"] = _labelled_bins(t["sched_connection_min"], CONNECTION_BINS, CONNECTION_LABELS)
+    t["inbound_delay_bucket"], t["inbound_delay_order"] = _labelled_bins(t["inbound_delay_min"], INBOUND_DELAY_BINS, INBOUND_DELAY_LABELS)
+    t["checkin_lead_bucket"], t["checkin_lead_order"] = _labelled_bins(t["checkin_lead_min"], CHECKIN_LEAD_BINS, CHECKIN_LABELS)
+    t = t.merge(d, on="date_key", how="left")
+    t["is_holiday_peak"] = t["is_holiday_peak"].astype(int)
+    t["week_start"] = t["date"] - pd.to_timedelta(t["date"].dt.weekday, unit="D")
+    t = t.merge(airlines[["airline_code", "airline_name"]], on="airline_code", how="left")
+    t = t.merge(airports.rename(columns={"iata_code": "destination", "city": "destination_city",
+                                         "country": "destination_country"}), on="destination", how="left")
+
+    if risk_scores is not None:
+        rs = risk_scores[["bag_tag", "risk_score", "risk_band"]].copy()
+        rs["risk_band"] = rs["risk_band"].astype(str)
+        t = t.merge(rs, on="bag_tag", how="left")
+        t["risk_band_order"] = t["risk_band"].map({"low": 1, "elevated": 2, "high": 3, "critical": 4}).astype("Int64")
+        t["is_test_period"] = t["risk_score"].notna().astype(int)
+
+    f = m["fact_flight"]
+    flights = pd.DataFrame({
+        "flight_id": f["flight_id"], "direction": f["direction"], "flight_number": f["flight_number"],
+        "airline_code": f["airline_code"], "airport_code": f["airport_code"], "scheduled_time": f["scheduled_ts"],
+        "date_key": f["date_key"], "delay_min": f["delay_min"], "is_cancelled": f["is_cancelled"].astype(int),
+        # null for cancelled flights so that AVG() gives on-time performance of operated flights
+        "on_time_15": (~f["is_delayed_15"]).astype(int).where(~f["is_cancelled"]),
+        "pax_count": f["pax_count"], "bags_total": f["bags_total"], "bags_mishandled": f["bags_mishandled"],
+    })
+    flights = (flights.merge(airlines, on="airline_code", how="left")
+               .merge(airports.rename(columns={"iata_code": "airport_code", "city": "airport_city"})[["airport_code", "airport_city"]],
+                      on="airport_code", how="left")
+               .merge(d[["date_key", "date"]], on="date_key", how="left"))
+    return {"tableau_bags": t, "tableau_flights": flights}
