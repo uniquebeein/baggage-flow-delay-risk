@@ -1,0 +1,9 @@
+airline_code,airline_name,business_model,alliance_member,numeric_code,transfer_share
+VL,Vltava Air,NETWORK,True,812,0.35
+EA,EuroAlliance Airlines,NETWORK,True,655,0.15
+NS,Nordic Sky,NETWORK,True,471,0.12
+MA,Meridian Atlantic,NETWORK,True,538,0.3
+GC,Gulf Crescent Airways,NETWORK,True,917,0.25
+BW,Bohemia Wings,LOW_COST,False,233,0.0
+AJ,AtlasJet,LOW_COST,False,344,0.0
+SL,SunLine Charter,LEISURE,False,766,0.0

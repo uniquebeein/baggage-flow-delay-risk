@@ -1,0 +1,39 @@
+iata_code,city,country,is_schengen,one_stop_security,distance_km,haul
+PRG,Hub (synthetic),Czech Republic,True,True,0,HUB
+AMS,Amsterdam,Netherlands,True,True,710,SHORT
+CDG,Paris,France,True,True,885,SHORT
+FRA,Frankfurt,Germany,True,True,410,SHORT
+MUC,Munich,Germany,True,True,270,SHORT
+BER,Berlin,Germany,True,True,280,SHORT
+HAM,Hamburg,Germany,True,True,490,SHORT
+VIE,Vienna,Austria,True,True,250,SHORT
+ZRH,Zurich,Switzerland,True,True,520,SHORT
+BRU,Brussels,Belgium,True,True,720,SHORT
+WAW,Warsaw,Poland,True,True,520,SHORT
+CPH,Copenhagen,Denmark,True,True,640,SHORT
+ARN,Stockholm,Sweden,True,True,1060,SHORT
+OSL,Oslo,Norway,True,True,1050,SHORT
+HEL,Helsinki,Finland,True,True,1320,SHORT
+BCN,Barcelona,Spain,True,True,1350,SHORT
+MAD,Madrid,Spain,True,True,1775,MEDIUM
+FCO,Rome,Italy,True,True,920,SHORT
+BGY,Milan Bergamo,Italy,True,True,640,SHORT
+MXP,Milan Malpensa,Italy,True,True,650,SHORT
+ATH,Athens,Greece,True,True,1520,MEDIUM
+LIS,Lisbon,Portugal,True,True,2200,MEDIUM
+TFE,Tenerife,Spain,True,True,3600,LONG
+KEF,Reykjavik,Iceland,True,True,2600,MEDIUM
+LHR,London Heathrow,United Kingdom,False,True,1040,SHORT
+STN,London Stansted,United Kingdom,False,True,1000,SHORT
+MAN,Manchester,United Kingdom,False,True,1290,SHORT
+DUB,Dublin,Ireland,False,True,1460,SHORT
+IST,Istanbul,Turkey,False,False,1500,SHORT
+TLV,Tel Aviv,Israel,False,False,2500,MEDIUM
+EVN,Yerevan,Armenia,False,False,2600,MEDIUM
+TBS,Tbilisi,Georgia,False,False,2500,MEDIUM
+HRG,Hurghada,Egypt,False,False,2700,MEDIUM
+DXB,Dubai,United Arab Emirates,False,False,4400,LONG
+DOH,Doha,Qatar,False,False,4300,LONG
+JFK,New York,United States,False,True,6600,LONG
+YYZ,Toronto,Canada,False,False,6800,LONG
+ICN,Seoul,South Korea,False,False,8300,LONG

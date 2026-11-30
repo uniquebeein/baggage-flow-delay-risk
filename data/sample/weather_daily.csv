@@ -1,0 +1,4 @@
+date,condition,severity,temp_c,precip_mm,snow_cm
+2025-10-01,CLOUDY,0,8.8,0.0,0.0
+2025-10-02,CLOUDY,0,11.3,0.0,0.0
+2025-10-03,CLEAR,0,17.5,0.0,0.0
