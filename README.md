@@ -14,7 +14,7 @@ missing its flight.
 | 1 | Baggage flow simulation → raw operational data (flights, bags, scan events, reports) | ✅ done |
 | 2 | Data cleaning, data-quality checks, star-schema data model | ✅ done |
 | 3 | Exploratory analysis & operational KPIs | ✅ done |
-| 4 | Mishandled-bag risk model (scikit-learn) | planned |
+| 4 | Mishandled-bag risk model (scikit-learn) | ✅ done |
 | + | Dashboard (Tableau Public) | planned |
 
 ## Stage 1 — the simulation
@@ -101,6 +101,36 @@ Notebook: [03_eda_kpis.ipynb](notebooks/03_eda_kpis.ipynb) · metric definitions
 
 ![Transfer risk by connection and inbound delay](reports/figures/connection_risk_heatmap.png)
 
+## Stage 4 — mishandled-bag risk model
+
+Notebook: [04_risk_model.ipynb](notebooks/04_risk_model.ipynb) · code: [`risk_model.py`](src/baggage_flow/risk_model.py)
+· metrics: [model_metrics.md](reports/model_metrics.md)
+
+**Decision point, no leakage.** Local bags are scored at check-in, transfer bags when the inbound aircraft lands —
+only information available at that moment is used (schedule, inbound delay, expected departure delay, real-time
+load of the screening line in the previous 30 min, running equipment outages). Post-decision columns are listed
+in `LEAKY` and a test guarantees none of them becomes a feature.
+
+**Honest evaluation.** Time-based split: train Oct – mid Nov, model selection on 16–30 Nov, a single final test on
+December (peak season, never seen in training).
+
+| December test | PR-AUC | flag top 2 % of bags → precision / recall |
+|---|---:|---:|
+| Rule derived from the EDA | 0.15 | (flags 5 %: 25 % / 57 %) |
+| Logistic regression (splines) | 0.74 | 68 % / 66 % |
+| **Gradient boosting** | **0.77** | **73 % / 70 %** |
+| Gradient boosting without ETD (ablation) | 0.65 | 64 % / 61 % |
+
+* Flagging ~120 bags a day for priority handling catches ~70 % of all failures. Under stated cost assumptions
+  (€100 per mishandled bag, €15 per action, 50 % saved) that is **≈ €84k net saving in December**.
+* Transfer bags are highly predictable (PR-AUC 0.94); local bags much less (0.31) — their failures happen after
+  check-in, so a second scoring point after screening is the next step.
+* Calibration is good for high-risk bags; December's distribution shift makes low/mid scores ~1.5–2× optimistic →
+  recalibrate on recent weeks.
+* Synthetic data has cleaner mechanisms than a real airport — the **method** is the deliverable.
+
+![Precision-recall on December](reports/figures/precision_recall_test.png)
+
 ## How to run
 
 ```bash
@@ -108,6 +138,8 @@ make setup      # virtualenv + dependencies
 make data       # full simulation -> data/raw (+ data/sample), ~10 s
 make transform  # stage 2: clean + build the star schema -> data/processed (~30 s)
 make marts      # stage 3: aggregated CSV tables for Tableau -> data/marts
+make train      # stage 4: train + evaluate the risk model (~30 s), export December risk scores
+make all        # everything above, from scratch
 make test       # tests: simulation rules + pipeline recovers the truth
 ```
 
@@ -127,13 +159,15 @@ src/baggage_flow/
   quality.py     injected data-quality issues
   simulate.py    orchestration and export
   analytics.py   KPI definitions, confidence intervals, Tableau marts
+  risk_model.py  features at the decision point, time split, models, evaluation, economics
   viz.py         shared chart style
   pipeline/      stage 2: load, rules, checks, clean, journey, model, run
 scripts/generate_data.py   CLI - simulation
 scripts/build_model.py     CLI - cleaning + data model
 scripts/build_marts.py     CLI - dashboard tables
+scripts/train_model.py     CLI - risk model
 notebooks/                 analysis walkthroughs
-reports/                   generated data-quality report, key figures
+reports/                   generated data-quality & model reports, key figures
 tests/                      sanity tests (process order, MCT, reproducibility, ...)
 docs/data_dictionary.md    raw layer
 docs/data_model.md         processed layer (star schema)
