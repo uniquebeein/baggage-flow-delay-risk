@@ -51,7 +51,7 @@ attributes, and exactly the shape Power BI is optimised for.
 |-------|---------|
 | Keys | `bag_tag` (PK), `flight_id` (departure), `inbound_flight_id`, `date_key`, `airline_code`, `destination`, `inbound_origin`, `aircraft_type` |
 | Bag | `bag_type` LOCAL/TRANSFER, `is_priority`, `is_oversize`, `weight_kg`, `weight_status`, `checkin_channel` |
-| Flight context | `std`/`atd`, `dep_delay_min`, `sta`/`ata`, `inbound_delay_min`, `sched_connection_min`, `actual_connection_min`, `checkin_lead_min`, `dep_hour`, `bank`, `haul`, `terminal`, stand types |
+| Flight context | `std_ts`/`atd_ts`, `dep_delay_min`, `sta_ts`/`ata_ts`, `inbound_delay_min`, `sched_connection_min`, `actual_connection_min`, `checkin_lead_min`, `dep_hour`, `bank`, `haul`, `terminal`, stand types |
 | Journey timestamps | `ts_entry`, `ts_checkin`, `ts_inbound_unload`, `ts_transfer_input`, `ts_screening`, `ts_sorter`, `ts_ebs_store`, `ts_makeup_first`, `ts_makeup_last`, `ts_loaded`, `ts_offloaded`, `makeup_cutoff_ts` |
 | Durations (min) | `entry_to_screening_min`, `to_sorter_min`, `sorter_to_makeup_min`, `time_in_bhs_min`, `makeup_margin_min` (positive = at make-up this long before cut-off) |
 | Process results | `screening_line`, `screening_result` (L1/L2/L3), `sorter_result` (ATR_READ / MANUAL_ENCODE), `n_makeup_scans` |

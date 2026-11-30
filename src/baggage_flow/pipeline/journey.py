@@ -72,12 +72,12 @@ def build_bag_journey(c: dict[str, pd.DataFrame]) -> pd.DataFrame:
 
     dep = flights[flights["direction"] == "DEP"].set_index("flight_id")
     dep_cols = {"flight_date": "flight_date", "airline_code": "airline_code", "destination": "destination",
-                "aircraft_type": "aircraft_type", "scheduled_time": "std", "actual_time": "atd",
+                "aircraft_type": "aircraft_type", "scheduled_time": "std_ts", "actual_time": "atd_ts",
                 "terminal": "terminal", "stand_type": "dep_stand_type", "bank": "bank",
                 "makeup_chute": "makeup_chute", "pax_count": "flight_pax"}
     j = j.join(dep[list(dep_cols)].rename(columns=dep_cols), on="flight_id")
     arr = flights[flights["direction"] == "ARR"].set_index("flight_id")
-    arr_cols = {"origin": "inbound_origin", "scheduled_time": "sta", "actual_time": "ata",
+    arr_cols = {"origin": "inbound_origin", "scheduled_time": "sta_ts", "actual_time": "ata_ts",
                 "stand_type": "inbound_stand_type", "aircraft_type": "inbound_aircraft_type"}
     j = j.join(arr[list(arr_cols)].rename(columns=arr_cols), on="inbound_flight_id")
 
@@ -88,12 +88,12 @@ def build_bag_journey(c: dict[str, pd.DataFrame]) -> pd.DataFrame:
     j["haul"] = j["destination"].map(airports["haul"])
 
     # ---------------- flight context ----------------
-    j["dep_hour"] = j["std"].dt.hour
-    j["dep_delay_min"] = _minutes(j["atd"], j["std"])
-    j["inbound_delay_min"] = _minutes(j["ata"], j["sta"])
-    j["sched_connection_min"] = _minutes(j["std"], j["sta"])
-    j["actual_connection_min"] = _minutes(j["atd"], j["ata"])
-    j["checkin_lead_min"] = _minutes(j["std"], j["ts_checkin"])
+    j["dep_hour"] = j["std_ts"].dt.hour
+    j["dep_delay_min"] = _minutes(j["atd_ts"], j["std_ts"])
+    j["inbound_delay_min"] = _minutes(j["ata_ts"], j["sta_ts"])
+    j["sched_connection_min"] = _minutes(j["std_ts"], j["sta_ts"])
+    j["actual_connection_min"] = _minutes(j["atd_ts"], j["ata_ts"])
+    j["checkin_lead_min"] = _minutes(j["std_ts"], j["ts_checkin"])
 
     # ---------------- process durations ----------------
     entry = j["ts_checkin"].fillna(j["ts_transfer_input"])
@@ -104,7 +104,7 @@ def build_bag_journey(c: dict[str, pd.DataFrame]) -> pd.DataFrame:
     j["time_in_bhs_min"] = _minutes(j["ts_makeup_last"], entry)
     cutoff = np.where(is_trf, np.where(wide, rules.CUTOFF_TRANSFER["WIDE"], rules.CUTOFF_TRANSFER["NARROW"]),
                       np.where(wide, rules.CUTOFF_LOCAL["WIDE"], rules.CUTOFF_LOCAL["NARROW"]))
-    j["makeup_cutoff_ts"] = j["atd"] - pd.to_timedelta(cutoff, unit="min")
+    j["makeup_cutoff_ts"] = j["atd_ts"] - pd.to_timedelta(cutoff, unit="min")
     # positive = bag was at its make-up this many minutes before the cut-off
     j["makeup_margin_min"] = _minutes(j["makeup_cutoff_ts"], j["ts_makeup_last"])
 

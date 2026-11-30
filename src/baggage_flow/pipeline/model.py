@@ -95,7 +95,7 @@ _BAG_COLUMNS = [
     "bag_type", "is_priority", "is_oversize", "weight_kg", "weight_status", "checkin_channel",
     # flight context
     "terminal", "dep_stand_type", "inbound_stand_type", "bank", "haul", "dep_body", "dep_hour",
-    "std", "atd", "dep_delay_min", "sta", "ata", "inbound_delay_min",
+    "std_ts", "atd_ts", "dep_delay_min", "sta_ts", "ata_ts", "inbound_delay_min",
     "sched_connection_min", "actual_connection_min", "checkin_lead_min",
     # journey timestamps
     "ts_entry", "ts_checkin", "ts_inbound_unload", "ts_transfer_input", "ts_screening",
