@@ -15,7 +15,7 @@ missing its flight.
 | 2 | Data cleaning, data-quality checks, star-schema data model | ✅ done |
 | 3 | Exploratory analysis & operational KPIs | ✅ done |
 | 4 | Mishandled-bag risk model (scikit-learn) | ✅ done |
-| + | Dashboard (Tableau Public) | planned |
+| + | Dashboard (Tableau Public) | in progress — [specification](docs/tableau_dashboard.md) |
 
 ## Stage 1 — the simulation
 
@@ -137,8 +137,8 @@ December (peak season, never seen in training).
 make setup      # virtualenv + dependencies
 make data       # full simulation -> data/raw (+ data/sample), ~10 s
 make transform  # stage 2: clean + build the star schema -> data/processed (~30 s)
-make marts      # stage 3: aggregated CSV tables for Tableau -> data/marts
 make train      # stage 4: train + evaluate the risk model (~30 s), export December risk scores
+make marts      # Tableau tables (bags + flights) -> data/marts
 make all        # everything above, from scratch
 make test       # tests: simulation rules + pipeline recovers the truth
 ```
@@ -158,7 +158,7 @@ src/baggage_flow/
   events.py      scan events and mishandled-bag reports
   quality.py     injected data-quality issues
   simulate.py    orchestration and export
-  analytics.py   KPI definitions, confidence intervals, Tableau marts
+  analytics.py   KPI definitions, confidence intervals, Tableau tables
   risk_model.py  features at the decision point, time split, models, evaluation, economics
   viz.py         shared chart style
   pipeline/      stage 2: load, rules, checks, clean, journey, model, run
@@ -171,4 +171,5 @@ reports/                   generated data-quality & model reports, key figures
 tests/                      sanity tests (process order, MCT, reproducibility, ...)
 docs/data_dictionary.md    raw layer
 docs/data_model.md         processed layer (star schema)
+docs/tableau_dashboard.md  dashboard specification
 ```
