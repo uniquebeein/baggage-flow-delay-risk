@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: setup data transform marts test
+.PHONY: setup data transform marts train all test
 
 setup:            ## create virtualenv and install the project in editable mode
 	python3 -m venv .venv
@@ -16,6 +16,11 @@ transform:        ## stage 2: checks + cleaning + star schema -> data/processed/
 
 marts:            ## stage 3: aggregated CSV tables for Tableau -> data/marts/
 	$(PY) scripts/build_marts.py --processed data/processed --out data/marts
+
+train:            ## stage 4: train + evaluate the risk model, export December scores
+	$(PY) scripts/train_model.py --processed data/processed
+
+all: data transform marts train   ## everything from scratch
 
 test:             ## run unit tests
 	$(PY) -m pytest -q

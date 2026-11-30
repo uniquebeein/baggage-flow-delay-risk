@@ -15,6 +15,7 @@ data/raw/*
 data/processed/*
 data/model/*
 data/marts/*
+models/
 !data/**/.gitkeep
 
 # OS / IDE
