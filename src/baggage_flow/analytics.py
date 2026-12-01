@@ -126,6 +126,15 @@ def _labelled_bins(values: pd.Series, edges: list, labels: list[str]) -> tuple[p
     return cat.astype(str).replace("nan", pd.NA), cat.cat.codes.replace(-1, pd.NA).add(1).astype("Int64")
 
 
+def bank_label(bank: pd.Series) -> pd.Series:
+    """Bank number as text, "no bank" for flights outside the connection banks.
+
+    `fillna` on a string dtype rather than replacing "<NA>": from pandas 3 `astype(str)` keeps
+    missing values missing, so a text replacement silently leaves them empty in the CSV.
+    """
+    return bank.astype("Int64").astype("string").fillna("no bank")
+
+
 CONNECTION_LABELS = ["< 45", "45-60", "60-75", "75-90", "90-120", "120-180", "180-300"]
 CHECKIN_LABELS = ["40-45", "45-50", "50-60", "60-75", "75-90", "90-120", "120-240"]
 
@@ -150,7 +159,7 @@ def build_marts(m: dict[str, pd.DataFrame], risk_scores: pd.DataFrame | None = N
         "bag_type": b["bag_type"],
         "is_transfer": b["bag_type"].eq("TRANSFER").astype(int), "is_priority": b["is_priority"].astype(int),
         "is_oversize": b["is_oversize"].astype(int), "terminal": b["terminal"],
-        "bank": b["bank"].astype("Int64").astype(str).replace("<NA>", "no bank"),
+        "bank": bank_label(b["bank"]),
         "dep_hour": b["dep_hour"], "scheduled_departure": b["std_ts"],
         "sched_connection_min": b["sched_connection_min"], "inbound_delay_min": b["inbound_delay_min"],
         "checkin_lead_min": b["checkin_lead_min"], "screening_line": b["screening_line"],

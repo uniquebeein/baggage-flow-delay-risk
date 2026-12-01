@@ -2,7 +2,7 @@
 import numpy as np
 import pandas as pd
 
-from baggage_flow.analytics import rate_table, wilson_ci
+from baggage_flow.analytics import bank_label, rate_table, wilson_ci
 
 
 def test_wilson_ci_contains_rate_and_stays_in_bounds():
@@ -24,3 +24,10 @@ def test_rate_table():
     t = rate_table(df, "g").set_index("g")
     assert t.loc["a", "n"] == 4 and t.loc["a", "events"] == 1 and t.loc["a", "rate"] == 0.25
     assert t.loc["b", "rate"] == 1.0
+
+
+def test_bank_label_names_missing_bank():
+    # off-bank flights must be labelled, not exported as an empty cell (Tableau shows that as Null)
+    out = bank_label(pd.Series([1.0, np.nan, 5.0]))
+    assert out.tolist() == ["1", "no bank", "5"]
+    assert out.notna().all()
