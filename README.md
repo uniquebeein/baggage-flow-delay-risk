@@ -18,6 +18,7 @@
   <img src="https://img.shields.io/badge/PR--AUC-0.77-2a78d6" alt="PR-AUC 0.77 on the December test" />
   <img src="https://img.shields.io/badge/label_accuracy-99.99%25-2a78d6" alt="Label accuracy 99.99%" />
   <img src="https://img.shields.io/badge/data-synthetic-8a8984" alt="Synthetic data" />
+  <a href="https://public.tableau.com/app/profile/maksym.pyrizhkov/viz/BaggageFlowDelayRisk/Overview"><img src="https://img.shields.io/badge/Tableau_Public-live_dashboard-E97627?logo=tableau&logoColor=white" alt="Live dashboard on Tableau Public" /></a>
 </p>
 
 <p align="center">
@@ -67,8 +68,8 @@ simulate -> load -> 17 quality checks -> clean -> star schema -> KPIs & EDA -> r
   <sub>Star schema · <a href="docs/data_dictionary.md">data dictionary</a></sub>
 </td>
 <td width="33%" align="center">
-  <a href="docs/tableau_dashboard.md"><strong>📊 Tableau dashboard</strong></a><br />
-  <sub>Overview · Where &amp; why · Risk model</sub>
+  <a href="https://public.tableau.com/app/profile/maksym.pyrizhkov/viz/BaggageFlowDelayRisk/Overview"><strong>📊 Live dashboard</strong></a><br />
+  <sub>Tableau Public · <a href="docs/tableau_dashboard.md">how it was built</a></sub>
 </td>
 </tr>
 </table>
@@ -132,7 +133,7 @@ A 3-day sample is versioned in [`data/sample/`](data/sample/); everything else i
 |     2 | Data quality checks, cleaning, star-schema data model      | Parquet star schema + DQ report           |   ✅   |
 |     3 | Exploratory analysis & operational KPIs                    | notebook, KPI definitions, figures        |   ✅   |
 |     4 | Mishandled-bag risk model (scikit-learn)                   | model, December risk scores, economics    |   ✅   |
-|     + | Dashboard (Tableau Public)                                 | 3 dashboards                              |   🛠️   |
+|     + | Dashboard (Tableau Public)                                 | [3 interactive dashboards](https://public.tableau.com/app/profile/maksym.pyrizhkov/viz/BaggageFlowDelayRisk/Overview)         |   ✅   |
 
 ### Stage 1 — the simulation
 
@@ -223,6 +224,8 @@ All rates come with 95 % Wilson confidence intervals; every metric is defined on
 
 ## Dashboard
 
+**▶ [Open the live dashboard on Tableau Public](https://public.tableau.com/app/profile/maksym.pyrizhkov/viz/BaggageFlowDelayRisk/Overview)**
+
 Three Tableau dashboards on two related tables (bags and flights, joined by a relationship to avoid fan-out):
 
 | Dashboard        | Question it answers                                                         |
@@ -231,8 +234,10 @@ Three Tableau dashboards on two related tables (bags and flights, joined by a re
 | **Where & why**  | Which connections, check-in times, hours and outages drive the failures?    |
 | **Risk model**   | If the team checks every bag above a risk threshold — what do we catch and save? |
 
+<a href="https://public.tableau.com/app/profile/maksym.pyrizhkov/viz/BaggageFlowDelayRisk/Overview"><img src="assets/dashboard_overview.png" alt="Overview dashboard: KPIs, weekly MBR, root causes and rate by airline" width="100%" /></a>
+
 Workbook: [`tableau/baggage_flow_dashboard.twb`](tableau/) (data from `make marts`) ·
-build guide: [docs/tableau_dashboard.md](docs/tableau_dashboard.md). Public link — coming soon.
+build guide: [docs/tableau_dashboard.md](docs/tableau_dashboard.md).
 
 ## Project structure
 
