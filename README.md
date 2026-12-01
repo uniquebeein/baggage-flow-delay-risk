@@ -18,6 +18,7 @@
   <img src="https://img.shields.io/badge/PR--AUC-0.77-2a78d6" alt="PR-AUC 0.77 on the December test" />
   <img src="https://img.shields.io/badge/label_accuracy-99.99%25-2a78d6" alt="Label accuracy 99.99%" />
   <img src="https://img.shields.io/badge/data-synthetic-8a8984" alt="Synthetic data" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT license" /></a>
   <a href="https://public.tableau.com/app/profile/maksym.pyrizhkov/viz/BaggageFlowDelayRisk/Overview"><img src="https://img.shields.io/badge/Tableau_Public-live_dashboard-E97627?logo=tableau&logoColor=white" alt="Live dashboard on Tableau Public" /></a>
 </p>
 
