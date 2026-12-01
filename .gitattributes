@@ -1,0 +1,2 @@
+# Notebooks are analysis walkthroughs (code lives in src/); keep them out of the language stats
+*.ipynb linguist-documentation
