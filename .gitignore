@@ -22,3 +22,8 @@ models/
 .DS_Store
 .idea/
 .vscode/
+
+# Tableau: packaged workbooks and extracts contain the data (rebuild with `make marts`)
+*.twbx
+*.hyper
+*.tde
