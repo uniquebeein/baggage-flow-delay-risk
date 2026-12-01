@@ -236,6 +236,19 @@ Three Tableau dashboards on two related tables (bags and flights, joined by a re
 
 <a href="https://public.tableau.com/app/profile/maksym.pyrizhkov/viz/BaggageFlowDelayRisk/Overview"><img src="assets/dashboard_overview.png" alt="Overview dashboard: KPIs, weekly MBR, root causes and rate by airline" width="100%" /></a>
 
+<table aria-label="Other dashboards">
+<tr>
+<td width="50%" align="center">
+  <a href="https://public.tableau.com/app/profile/maksym.pyrizhkov/viz/BaggageFlowDelayRisk/Wherewhy"><img src="assets/dashboard_where_why.png" alt="Where and why dashboard: transfer heatmap, late check-in, hourly profile, outage effect" width="100%" /></a><br />
+  <sub><strong>Where &amp; why</strong> — connection × inbound delay heatmap, late check-in, bank hours, outages</sub>
+</td>
+<td width="50%" align="center">
+  <a href="https://public.tableau.com/app/profile/maksym.pyrizhkov/viz/BaggageFlowDelayRisk/Riskmodel"><img src="assets/dashboard_risk_model.png" alt="Risk model dashboard: threshold slider, recall, precision, net saving, risk bands, at-risk list" width="100%" /></a><br />
+  <sub><strong>Risk model</strong> — threshold slider drives recall, precision, workload and net saving</sub>
+</td>
+</tr>
+</table>
+
 Workbook: [`tableau/baggage_flow_dashboard.twb`](tableau/) (data from `make marts`) ·
 build guide: [docs/tableau_dashboard.md](docs/tableau_dashboard.md).
 
